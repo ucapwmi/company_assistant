@@ -1,0 +1,13 @@
+# OpenRouter API & Utilities
+requests
+typer
+python-dotenv
+rich
+
+# RAG System: Now uses OpenRouter API for Embedding
+faiss-cpu       # High-performance local vector store (Still needed for local indexing)
+numpy           # Needed for array manipulation
+
+# External Tooling
+ddgs
+beautifulsoup4
