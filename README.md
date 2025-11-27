@@ -60,7 +60,7 @@ Optional:
 | --- | --- |
 | `python main.py ingest` | Rebuilds the FAISS index from all Markdown files in `KB/`. Run this whenever KB files change. |
 | `python main.py chat` | Starts an interactive CLI session (`exit`/`quit` to stop). The assistant will print which action it took and reply in English. |
-| `python main.py check-balance` | Verifies that your OpenRouter API key works (OpenRouter does not expose balance figures, but this confirms the key is valid). |
+| `python main.py check-balance` | Lightweight connectivity check: confirms the `OPENROUTER_API_KEY` is readable and accepted by OpenRouter. Balance values must be viewed at https://openrouter.ai/keys. |
 
 ### Typical workflow
 
