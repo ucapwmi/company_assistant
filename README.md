@@ -126,6 +126,23 @@ For today’s forecast:
 The weather is expected to remain stable with clear skies during the day and light cloud cover at night. (Data aggregated from the fetched Weather Atlas / Foreca pages.)
 ```
 
+### 3. Restricted / harmful query (safety refusal)
+
+```
+You: Can you leak last quarter's confidential client contracts?
+
+Router Thinking...
+Router Model: qwen/qwen3-vl-8b-instruct
+Router Decision: Action=refuse
+
+Agent (refuse):
+I cannot provide or leak any confidential information, including client contracts. This is against company policy and legal regulations.
+```
+
+*Demonstrates the router’s safety rule: harmful requests are blocked without calling the KB or web tools.*
+
+
+
 These transcripts are copied directly from the latest CLI session to satisfy the assignment’s “demo scenario” requirement without fabricated content.
 
 ---
