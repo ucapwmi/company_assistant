@@ -78,7 +78,6 @@ Optional:
 - **Cost control**: The router/generator share the same Qwen model with low temperature for stability. Embedding calls batch 50 chunks at a time to stay within OpenRouter quotas.
 - **Safety/compliance**: Harmful requests are stopped at the router (action=`refuse`). Ambiguous prompts produce `clarify` responses before any tool call, satisfying the assignment’s clarification requirement.
 
-Future enhancements (not required for the assignment but easy to add) include persisted query logs, chunk-level citations in responses, and hashing KB files to auto-detect when re-ingestion is needed.
 
 ---
 
@@ -146,10 +145,11 @@ These transcripts are copied directly from the latest CLI session to satisfy the
 KB/                     # Local Markdown knowledge base
 main.py                 # Typer CLI entry point
 requirements.txt        # Python dependencies
+.env                    # API keys
 src/
   rag.py                # KB ingestion + retrieval
   router.py             # Routing logic and OpenRouter chat calls
-  tools.py              # Internet search + internal search helpers
+  tools.py              # Internet search
 faiss_index.bin         # Generated FAISS index (after ingest)
 faiss_docs.json         # Serialized document chunks (after ingest)
 ```
