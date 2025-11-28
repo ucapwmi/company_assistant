@@ -196,5 +196,6 @@ src/
   tools.py              # Internet search
 faiss_index.bin         # Generated FAISS index (after ingest)
 faiss_docs.json         # Serialized document chunks (after ingest)
+gradio_app.py           # Gradio UI
 ```
 
