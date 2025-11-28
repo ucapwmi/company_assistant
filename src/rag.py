@@ -1,4 +1,24 @@
 # src/rag.py
+"""
+RAG (Retrieval-Augmented Generation) module for the Company Assistant system.
+
+This module powers internal knowledge lookup using a FAISS vector database.
+Markdown files in the KB folder are chunked, embedded using OpenRouter's
+`baai/bge-m3` embedding endpoint, and indexed for fast similarity search.  
+User queries are embedded in real time and compared against stored vectors to
+retrieve the most relevant textual context.
+
+Key responsibilities:
+    • Load and chunk Markdown knowledge base content.
+    • Generate embeddings through OpenRouter.
+    • Build and save a FAISS index of document chunks.
+    • Load the index and documents for runtime lookup.
+    • Retrieve relevant context to support LLM responses.
+
+Environment variables:
+    OPENROUTER_API_KEY — required for calling OpenRouter Embedding API.
+"""
+
 import os
 import faiss
 import numpy as np

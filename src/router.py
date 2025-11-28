@@ -1,4 +1,33 @@
 # src/router.py
+"""
+Router module for the Company Assistant system.
+
+This module provides a lightweight agent-routing mechanism that determines how
+a user's query should be handled. It delegates requests to the OpenRouter API
+and attempts different fallback models if the primary one fails.
+
+Core responsibilities:
+- Send chat messages to OpenRouter models with fallback logic.
+- Produce a routing decision via a system prompt (refusal, direct reply,
+  internal RAG, external search, clarification).
+- Execute the selected action using internal knowledge search or internet search.
+- Produce a final answer for the end user when applicable.
+
+The module acts like a custom agent loop:
+(1) Classify the user's intent through a routing LLM.
+(2) Execute a tool if necessary.
+(3) Produce a summarized answer when required.
+
+Environment variables:
+    OPENROUTER_API_KEY (str): Required. Authentication token for OpenRouter.
+
+Dependencies:
+    - requests
+    - rich
+    - src.tools.search_internal_knowledge
+    - src.tools.search_internet
+"""
+
 import os
 import json
 import requests

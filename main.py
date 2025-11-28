@@ -1,4 +1,19 @@
 # main.py
+"""
+Entry point for the Company Assistant command-line application.
+
+This module exposes CLI commands for:
+    • Building or rebuilding the internal FAISS knowledge index (`ingest`)
+    • Chatting with the agent through a terminal interface (`chat`)
+    • Verifying OpenRouter API key authentication (`check-balance`)
+
+The CLI uses Typer for command management and integrates the full RAG + Router
+pipeline: user queries are routed, optionally enriched with internal/external
+knowledge, and finally answered by the LLM.
+
+Environment variables are loaded via `.env` to configure OPENROUTER_API_KEY.
+"""
+
 import os
 import typer
 from dotenv import load_dotenv

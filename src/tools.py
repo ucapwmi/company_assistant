@@ -1,6 +1,28 @@
 # src/tools.py
+"""
+Tools module for search and information retrieval.
+
+This module provides two primary capabilities:
+1. External internet search and lightweight content scraping.
+2. Internal knowledge search through the local RAG (Retrieval-Augmented Generation) system.
+
+The goal is to supply grounded factual context that the routing agent can use
+to answer user questions. The internet search prioritizes verifiable primary
+sources by fetching not only search snippets but also the contents of web pages.
+The internal search uses FAISS-based vector retrieval.
+
+Functions:
+    search_internet(query): Perform a real-time internet search and aggregate sources.
+    search_internal_knowledge(query): Retrieve internal company knowledge via RAG.
+
+Dependencies:
+    - DDGS or duckduckgo_search (automatic compatibility handling)
+    - BeautifulSoup for HTML parsing
+    - src.rag.retrieve_context
+"""
+
 import requests
-from typing import List, Dict
+from typing import List
 
 try:
     from ddgs import DDGS
