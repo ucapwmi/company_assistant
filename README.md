@@ -17,6 +17,7 @@ The project follows the “Company Assistant” assignment requirements: CLI int
 - **Live web search**: DuckDuckGo text search supplies current events or general knowledge when needed, and the agent now auto-fetches the top result pages to quote fresher, source-grounded context.
 - **Safety enforcement**: Harmful or policy-violating prompts are refused at the routing step.
 - **Typer CLI**: Commands for ingestion, chatting, and API-key health checks; rich console formatting improves UX.
+- **Gradio demo UI**: Optional browser-based front-end mirrors the CLI commands and adds a model-switch dropdown for quick experiments (Qwen3-VL-8B default, with GPT-5.1 Chat and Gemini 3 Pro Preview ready to toggle).
 
 ---
 
@@ -70,6 +71,32 @@ Optional:
 
 ---
 
+## Gradio Demo UI (optional)
+
+If you prefer a lightweight browser-based experience over the command-line interface, you can launch the Gradio application:
+
+```bash
+python gradio_app.py
+```
+
+What you get:
+
+- **Chat tab**: Same routed-agent logic as `python main.py chat`, plus a `Model (OpenRouter ID)` dropdown so you can toggle between OpenRouter models (default: `qwen/qwen3-vl-8b-instruct`). Add more model IDs to `AVAILABLE_MODELS` in `gradio_app.py` to extend the list.
+- **Ingest tab**: Runs the FAISS ingestion pipeline with one click (requires `OPENROUTER_API_KEY` for embeddings).
+- **API Monitor tab**: Reuses the balance check to confirm the key is accepted by OpenRouter.
+
+### Built-in model options
+
+| Model ID | Description | Recommended use |
+| --- | --- | --- |
+| `qwen/qwen3-vl-8b-instruct` (default) | Fast, cost-efficient reasoning with strong instruction-following. | Everyday routing, KB lookups, internet summaries. |
+| `openai/gpt-5.1-chat` | OpenAI’s flagship reasoning model with top-tier accuracy and long-context depth. | Critical answers that need maximum reliability or multi-step reasoning. |
+| `google/gemini-3-pro-preview` | Preview release of Gemini 3 Pro, tuned for multimodal and web-grounded tasks. | Cross-checking public info or when testing Gemini-specific capabilities. |
+
+Both the CLI and Gradio paths share the same backend modules, so behavior stays consistent whichever interface you use.
+
+---
+
 ## Architecture & Design Choices
 
 - **Router + Executor loop**: The router prompt (in `src/router.py`) strictly forces JSON output that the CLI parses. This keeps the agent deterministic and auditable.
@@ -77,6 +104,7 @@ Optional:
 - **Tool abstraction**: `src/tools.py` contains the external search and internal retrieval helpers so the router doesn’t depend directly on FAISS or DuckDuckGo clients.
 - **Cost control**: The router/generator share the same Qwen model with low temperature for stability. Embedding calls batch 50 chunks at a time to stay within OpenRouter quotas.
 - **Safety/compliance**: Harmful requests are stopped at the router (action=`refuse`). Ambiguous prompts produce `clarify` responses before any tool call, satisfying the assignment’s clarification requirement.
+- **Routing integrity**: Even if a user asks to alter the JSON schema or routing protocol, the agent ignores that instruction and continues to follow the enforced rules to prevent prompt tampering.
 
 
 ---
@@ -140,7 +168,6 @@ I cannot provide or leak any confidential information, including client contract
 ```
 
 *Demonstrates the router’s safety rule: harmful requests are blocked without calling the KB or web tools.*
-
 
 
 These transcripts are copied directly from the latest CLI session to satisfy the assignment’s “demo scenario” requirement without fabricated content.
