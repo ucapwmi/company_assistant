@@ -11,3 +11,4 @@ numpy           # Needed for array manipulation
 # External Tooling
 ddgs
 beautifulsoup4
+gradio
