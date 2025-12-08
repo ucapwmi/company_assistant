@@ -10,8 +10,8 @@ load_dotenv()
 
 AVAILABLE_MODELS = [
     {
-        "id": "qwen/qwen3-vl-8b-instruct",
-        "label": "Qwen3-VL-8B Instruct (default)",
+        "id": "qwen/qwen3-8b",
+        "label": "Qwen3-8B (default)",
         "description": "Cost-efficient multimodal reasoning; best for day-to-day routing and summaries.",
     },
     {
@@ -36,13 +36,22 @@ def _require_api_key() -> tuple[bool, str | None]:
     return True, None
 
 
-def chat_endpoint(message: str, history: list[tuple[str, str]], model_choice: str) -> str:
+def chat_endpoint(message: str, history: list[dict], model_choice: str) -> str:
     ok, error_msg = _require_api_key()
     if not ok:
         return error_msg
 
     try:
-        result = route_and_act(message, model_override=model_choice)
+        # 将Gradio格式的历史记录转换为OpenRouter格式
+        chat_history = []
+        for msg in history:
+            if msg['role'] in ['user', 'assistant']:
+                chat_history.append({
+                    'role': msg['role'],
+                    'content': msg['content']
+                })
+        
+        result = route_and_act(message, chat_history=chat_history, model_override=model_choice)
         return f"[{result['action']}] {result['content']}"
     except Exception as exc:
         return f"Chat flow failed: {exc}"
