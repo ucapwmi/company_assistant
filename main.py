@@ -48,6 +48,9 @@ def chat():
         console.print("[bold red]Configuration Error:[/bold red] OPENROUTER_API_KEY not set. Please check your .env file.")
         return
 
+    # 初始化聊天历史
+    chat_history = []
+
     while True:
         query = console.input("[bold blue]You:[/bold blue] ")
         if query.lower() in ["quit", "exit"]:
@@ -55,11 +58,15 @@ def chat():
             break
 
         try:
-            # Invoke the Custom Router Logic
-            result = route_and_act(query)
+            # Invoke the Custom Router Logic with chat history
+            result = route_and_act(query, chat_history=chat_history)
             
             # Print the final result
             console.print(f"\n[bold green]Agent ({result['action']}):[/bold green] {result['content']}\n")
+            
+            # 更新聊天历史
+            chat_history.append({"role": "user", "content": query})
+            chat_history.append({"role": "assistant", "content": result['content']})
             
         except Exception as e:
             console.print(f"[bold red]An unexpected application error occurred:[/bold red] {e}")

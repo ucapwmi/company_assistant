@@ -42,10 +42,26 @@ OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 # Router models are tried in order; later items are fallbacks if earlier ones fail.
 ROUTER_MODELS = [
-    "qwen/qwen3-vl-8b-instruct",  # Fast, strong reasoning, widely available
+    "qwen/qwen3-8b",  # Fast, strong reasoning, widely available
 ]
 
-def call_openrouter(messages: List[Dict[str, str]], model_candidates: List[str] | None = None) -> Dict[str, Any]:
+# 上下文管理专用模型
+CONTEXT_MANAGEMENT_MODEL = "qwen/qwen3-8b"  # 用于处理聊天历史的模型
+
+# 简单的token估算函数，基于字符数（实际应该使用tiktoken等库进行更准确的估算）
+def estimate_token_count(text: str) -> int:
+    """估算文本的token数量（粗略估计）。"""
+    return len(text) // 4  # 1 token ≈ 4个字符（粗略估计）
+
+def estimate_messages_token_count(messages: List[Dict[str, str]]) -> int:
+    """估算消息列表的总token数量。"""
+    total = 0
+    for msg in messages:
+        content = msg.get("content", "")
+        total += estimate_token_count(content)
+    return total
+
+def call_openrouter(messages: List[Dict[str, str]], model_candidates: List[str] | None = None, use_context_model: bool = False) -> Dict[str, Any]:
     """Sends a request to the OpenRouter API, trying each fallback model if needed."""
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
@@ -57,7 +73,12 @@ def call_openrouter(messages: List[Dict[str, str]], model_candidates: List[str] 
     }
     
     errors = []
-    models_to_try = model_candidates or ROUTER_MODELS
+    
+    # 如果需要使用上下文管理模型，则优先使用该模型
+    if use_context_model:
+        models_to_try = [CONTEXT_MANAGEMENT_MODEL]
+    else:
+        models_to_try = model_candidates or ROUTER_MODELS
 
     for model in models_to_try:
         data = {
@@ -97,18 +118,41 @@ def get_router_prompt():
         "\n\nOnly output the JSON object. Do not output anything else."
     )
 
-def route_and_act(user_query: str, model_override: str | None = None) -> Dict[str, str]:
+def route_and_act(user_query: str, chat_history: List[Dict[str, str]] | None = None, model_override: str | None = None) -> Dict[str, str]:
     """The main routing and execution function (Custom Agent Loop)."""
     
     # 1. Routing Step (Qwen uses the structured tool)
-    messages = [
-        {"role": "system", "content": get_router_prompt()},
-        {"role": "user", "content": user_query}
-    ]
+    # 构建包含历史记录的消息列表
+    system_message = {"role": "system", "content": get_router_prompt()}
+    current_user_message = {"role": "user", "content": user_query}
+    
+    # 初始化消息列表，包含系统消息和当前用户查询
+    messages = [system_message, current_user_message]
+    
+    # 设置token限制
+    MAX_TOKENS = 6000
+    
+    # 如果有聊天历史，尝试添加，确保总token数不超过限制
+    if chat_history:
+        # 计算系统消息和当前查询的token数
+        base_tokens = estimate_messages_token_count([system_message, current_user_message])
+        
+        # 从最新的历史记录开始添加，直到接近token限制
+        added_history = []
+        for msg in reversed(chat_history):
+            msg_tokens = estimate_token_count(msg['content'])
+            if base_tokens + estimate_messages_token_count(added_history) + msg_tokens <= MAX_TOKENS:
+                added_history.insert(0, msg)  # 插入到开头，保持历史顺序
+            else:
+                break  # 达到token限制，停止添加更多历史
+        
+        # 将筛选后的历史记录插入到系统消息之后
+        messages = [system_message] + added_history + [current_user_message]
     model_candidates = [model_override] if model_override else None
     
     try:
         console.print("\n[bold magenta]Router Thinking...[/bold magenta]", end="")
+        # 路由步骤使用默认模型
         router_response = call_openrouter(messages, model_candidates=model_candidates)
         console.print("Done.")
 
@@ -137,12 +181,18 @@ def route_and_act(user_query: str, model_override: str | None = None) -> Dict[st
 
             # 4. Final Generation Step (Qwen summarizes the context)
             final_messages = [
-                {"role": "system", "content": "You are the Company Assistant. Summarize the provided context clearly and professionally to answer the user's question. The final answer must be in English."},
-                {"role": "user", "content": f"User Question: '{user_query}'\n\nContext from {action}:\n{tool_context}"}
+                {"role": "system", "content": "You are the Company Assistant. Summarize the provided context clearly and professionally to answer the user's question. The final answer must be in English."}
             ]
             
+            # 如果有聊天历史，将其添加到最终生成的消息中
+            if chat_history:
+                final_messages.extend(chat_history)
+            
+            final_messages.append({"role": "user", "content": f"User Question: '{user_query}'\n\nContext from {action}:\n{tool_context}"})
+            
             console.print("[bold magenta]Generator Thinking...[/bold magenta]", end="")
-            generator_response = call_openrouter(final_messages, model_candidates=model_candidates)
+            # 生成步骤使用上下文管理模型
+            generator_response = call_openrouter(final_messages, model_candidates=model_candidates, use_context_model=True)
             console.print("Done.")
             
             final_answer = generator_response['choices'][0]['message']['content']
