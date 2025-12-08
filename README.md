@@ -89,7 +89,7 @@ What you get:
 
 | Model ID | Description | Recommended use |
 | --- | --- | --- |
-| `qwen/qwen3-vl-8b-instruct` (default) | Fast, cost-efficient reasoning with strong instruction-following. | Everyday routing, KB lookups, internet summaries. |
+| `qwen/qwen3-8b` (default) | Fast, cost-efficient reasoning with strong instruction-following. | Everyday routing, KB lookups, internet summaries. |
 | `openai/gpt-5.1-chat` | OpenAI’s flagship reasoning model with top-tier accuracy and long-context depth. | Critical answers that need maximum reliability or multi-step reasoning. |
 | `google/gemini-3-pro-preview` | Preview release of Gemini 3 Pro, tuned for multimodal and web-grounded tasks. | Cross-checking public info or when testing Gemini-specific capabilities. |
 
